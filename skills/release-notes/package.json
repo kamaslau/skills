@@ -1,0 +1,13 @@
+{
+  "name": "release-notes",
+  "version": "1.0.0",
+  "description": "Generate a release document from a git range using the vercel/next.js section model. Deterministic, offline, zero dependencies.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec scripts/selftest.mjs"
+  }
+}
