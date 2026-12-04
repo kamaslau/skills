@@ -174,7 +174,7 @@ Markdown 结构（`--format md`，`.md/.markdown/.mdx` 自动识别）：
 ## 9. 回归测试
 
 ```bash
-npm test                               # 内置字表 + opencc-js（若已安装）各跑一遍
+pnpm test                              # 内置字表 + opencc-js（若已安装）各跑一遍
 node scripts/selftest.mjs              # 直接运行，输出 TAP
 node scripts/selftest.mjs --only-builtin
 node scripts/selftest.mjs --only-opencc

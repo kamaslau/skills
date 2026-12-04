@@ -3,5 +3,11 @@
 .vscode/
 .idea/
 
+# Node
+node_modules/
+package-lock.json
+pnpm-debug.log*
+
 # Local agent workspace data
-.workbuddy/
+.agents/memories/
+.agents/.backups/

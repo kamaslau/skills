@@ -45,7 +45,7 @@ No npm dependencies, no network access. The script refuses to run on older Node
 Regression tests use the standard library only:
 
 ```bash
-npm test                                  # node --test, 15 cases
+pnpm test                                 # node --test, 15 cases
 node scripts/selftest.mjs                 # same, TAP output
 ```
 

@@ -149,7 +149,7 @@ async function resolveBackends(onlyBuiltin, onlyOpencc) {
     // auto：装了 opencc-js 就跑它，没装则静默跳过
     const { convert, name } = await getConverter('auto');
     if (name === 'opencc-js') backends.push({ label: 'opencc-js', convert });
-    else console.log('opencc-js 未安装，跳过（npm i opencc-js 可启用该后端）');
+    else console.log('opencc-js 未安装，跳过（pnpm add opencc-js 可启用该后端）');
   }
   return backends;
 }

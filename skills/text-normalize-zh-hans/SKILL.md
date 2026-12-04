@@ -124,7 +124,7 @@ node scripts/normalize.mjs <文件> --check --diff
 `opencc-js` 为**可选增强**（词组级转换、速度更快）。若安装，`--backend auto` 会自动优先使用它：
 
 ```bash
-npm i opencc-js                  # 可选；装在本技能目录或其任一上级目录
+pnpm add opencc-js               # 可选；装在本技能目录或其任一上级目录
 node scripts/normalize.mjs <文件> --backend builtin   # 强制用内置字表
 ```
 
@@ -133,7 +133,7 @@ node scripts/normalize.mjs <文件> --backend builtin   # 强制用内置字表
 回归测试基于 `node:test`（标准库，无额外依赖）：
 
 ```bash
-npm test                                       # 内置字表 + opencc-js 各跑一遍，输出简洁
+pnpm test                                      # 内置字表 + opencc-js 各跑一遍，输出简洁
 node scripts/selftest.mjs                      # 直接运行，输出 TAP
 node scripts/selftest.mjs --only-builtin
 node scripts/selftest.mjs --only-opencc

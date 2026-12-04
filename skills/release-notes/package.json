@@ -9,5 +9,11 @@
   },
   "scripts": {
     "test": "node --test --test-reporter=spec scripts/selftest.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kamaslau/skills.git",
+    "directory": "skills/release-notes"
   }
 }
