@@ -45,7 +45,7 @@ const SCRIPT_DIR = import.meta.dirname;
 const SKILL_DIR = join(SCRIPT_DIR, '..');
 const DATA_DIR = join(SKILL_DIR, 'data');
 
-const VERSION = '2.3.0';
+const VERSION = '2.5.0';
 
 /** 最低 Node 版本：nodejs.org 公示的仍受支持的最低 LTS 主版本号 */
 const MIN_NODE_MAJOR = 22;
@@ -568,7 +568,7 @@ function cjkBefore(src, i, dist = 16) {
   return false;
 }
 
-/** 向前取「ASCII 字母数字或句点」构成的词，用于缩写判定。 */
+/** 从 i 开始向前取「ASCII 字母数字或句点」构成的词，用于缩写判定。 */
 function trailingWord(text, i) {
   let k = i - 1;
   while (k >= 0) {
@@ -577,6 +577,13 @@ function trailingWord(text, i) {
     else break;
   }
   return text.slice(k + 1, i);
+}
+
+/** 从 i 开始连续 ASCII 句点的个数（用于识别省略号候选形式 `...`）。 */
+function dotRunLength(text, i) {
+  let n = 0;
+  while (text[i + n] === '.') n += 1;
+  return n;
 }
 
 /**
@@ -599,6 +606,11 @@ function decidePunct(text, i, ch, opts, out) {
 
   if (ch === '.') {
     if (opts.period === 'keep') return null;
+    // 纯小数（.5、.05 等）：按 GB/T 15835—2011 5.1.2，小数点前必须写出定位的「0」，
+    // 因此句点转换不处理这类 `.`，交由数字形式规范（normalizeNumForms）补 0。
+    if (isDigit(qch) && !isDigit(pch) && !isAsciiAlnum(pch)) return null;
+    // 3 个及以上连续 ASCII 句点 → 省略号候选形式（见标点形式规范）。
+    if (dotRunLength(text, i) >= 3) return null;
     if (isDigit(pch) && isDigit(qch)) return null; // 3.14
     if (isAsciiAlnum(pch) && isAsciiAlnum(qch)) return null; // node.js / v1.2 / index.html
     if (qch === '' || qch === ' ' || qch === '\t') {
@@ -725,6 +737,14 @@ function transformPunctDigits(text, protectedMask, opts, stats) {
 
 // ---------------------------------------------------------------- 空白 / 悬空标点
 
+// 空白清理正则提升为模块级常量，避免每个片段重复编译（collapseRun 对每个非保护
+// 片段各调用一次）。
+const RE_WS_TRAILING_FULL = /[ \t　]+(?=\r?\n|$)/g;
+const RE_WS_BLANK_LINE = /(?<=\r?\n)[ \t　]+(?=\r?\n|$)/g;
+const RE_WS_LEAD_BLANK = /^[ \t　]+(?=\r?\n|$)/;
+const RE_WS_MULTI_NEWLINE = /(?:\r?\n)(?:[ \t　]*\r?\n){2,}/g;
+const RE_WS_LEAD_NEWLINES = /^(?:\r?\n){2,}/;
+
 /**
  * 按保护掩码把文本切成连续的片段。惰性生成，配合迭代器辅助方法使用。
  * @param {string} text
@@ -830,6 +850,186 @@ function collapsePunctRun(s, stats) {
 export function removeDanglingPunct(text, mask, stats) {
   const runs = maskRuns(text, mask).map((run) =>
     run.protected ? run.text : collapsePunctRun(run.text, stats),
+  );
+  return [...runs].join('');
+}
+
+// ------------------------------------------------- 标点形式规范（GB/T 15834—2011）
+
+// GB/T 15834—2011《标点符号用法》中，破折号的形式是「——」（4.10.2），
+// 省略号的形式是「……」（4.11.2）。中文语境下常见的不规范写法：
+//   - 破折号：ASCII 双连字符 `--`、单个一字线 `—`
+//   - 省略号：三个及以上 ASCII 句点 `...`、单个小圆点 `…`
+// 两者都收敛到标准形式。仅当左或右存在中文（CJK）上下文时才转换，
+// 与其余标点转换的上下文判定一致（跳过空白字符）。
+//
+// 说明：该步骤会改变文本长度，因此必须在悬空标点清理之前执行，
+// 并在其后重建保护掩码（掩码按索引标注，长度变化后必须重算）。
+
+/**
+ * 单个非保护片段的标点形式规范。
+ * @param {string} run
+ * @param {object} stats
+ * @returns {string}
+ */
+function normalizeMarkRun(run, stats) {
+  const chars = run.split('');
+  const n = chars.length;
+  const out = [];
+  let prevOut = ''; // 最近一个非空白「已处理」字符，用作左侧 CJK 上下文
+  let i = 0;
+
+  while (i < n) {
+    const ch = chars[i];
+
+    // 破折号：ASCII 双连字符（-- → ——，等长替换）
+    if (ch === '-' && chars[i + 1] === '-') {
+      const ri = nextChar(chars, i + 1);
+      const right = ri >= 0 ? chars[ri] : '';
+      if (isCjk(prevOut) || isCjk(right)) {
+        out.push('——');
+        stats.marks += 1;
+        prevOut = '—';
+        i += 2;
+        continue;
+      }
+    }
+
+    // 破折号：单个一字线（— → ——，长度 1 → 2；已是正确的 —— 不动）
+    if (ch === '—' && chars[i - 1] !== '—' && chars[i + 1] !== '—') {
+      const ri = nextChar(chars, i);
+      const right = ri >= 0 ? chars[ri] : '';
+      if (isCjk(prevOut) || isCjk(right)) {
+        out.push('——');
+        stats.marks += 1;
+        prevOut = '—';
+        i += 1;
+        continue;
+      }
+    }
+
+    // 省略号：三个及以上 ASCII 句点（... → ……）
+    if (ch === '.' && chars[i + 1] === '.' && chars[i + 2] === '.') {
+      let j = i;
+      while (j < n && chars[j] === '.') j += 1;
+      const ri = nextChar(chars, j - 1);
+      const right = ri >= 0 ? chars[ri] : '';
+      if (isCjk(prevOut) || isCjk(right)) {
+        out.push('……');
+        stats.marks += 1;
+        prevOut = '…';
+        i = j;
+        continue;
+      }
+    }
+
+    // 省略号：单个小圆点（… → ……；已是正确的 …… 不动）
+    if (ch === '…' && chars[i - 1] !== '…' && chars[i + 1] !== '…') {
+      const ri = nextChar(chars, i);
+      const right = ri >= 0 ? chars[ri] : '';
+      if (isCjk(prevOut) || isCjk(right)) {
+        out.push('……');
+        stats.marks += 1;
+        prevOut = '…';
+        i += 1;
+        continue;
+      }
+    }
+
+    out.push(ch);
+    if (!' \t　'.includes(ch)) prevOut = ch;
+    i += 1;
+  }
+  return out.join('');
+}
+
+/**
+ * 标点形式规范（GB/T 15834—2011）：破折号 → ——、省略号 → ……。
+ * 只处理受保护区域之外的片段；代码块、行内代码、URL 等内的写法原样保留。
+ *
+ * @param {string} text
+ * @param {Uint8Array} mask
+ * @param {object} stats
+ */
+export function normalizePunctMarks(text, mask, stats) {
+  const runs = maskRuns(text, mask).map((run) =>
+    run.protected ? run.text : normalizeMarkRun(run.text, stats),
+  );
+  return [...runs].join('');
+}
+
+// ------------------------------------------------- 数字形式规范（GB/T 15835—2011）
+
+// GB/T 15835—2011《出版物上数字用法》中可确定性落到字形级的条款：
+//   - 5.1.2 纯小数：小数点前必须写出定位的「0」（`.5` → `0.5`）
+//   - 5.1.3 数值范围：起止用一字线「—」或浪纹线「～」（`400-429页` → `400—429页`）
+// 选用类条款（4.1–4.3 何时用阿拉伯数字 / 汉字数字）涉及语义判断，与本工具
+// 「不润色、不改写」红线冲突，明确不做，见 references/gb15835-2011.md。
+//
+// 说明：纯小数补 0 会改变文本长度（1 → 2），因此该步骤必须放在悬空标点清理
+// 之前，并在其后重建保护掩码。
+
+const CJK_CLS = '[\\u3001-\\u303f\\u4e00-\\u9fff\\uac00-\\ud7af\\uf900-\\ufaff\\uff01-\\uffef]';
+
+// 纯小数：`.` 前是 CJK、后是数字，且 `.` 前不是数字/字母（排除 `3.5` 的小数部分）
+const RE_PLAIN_DECIMAL = new RegExp(`(?<=${CJK_CLS})\\.(?=\\d)`, 'g');
+
+// 日期扩展格式（GB/T 15835—2011 5.1.4 允许 `2008-8-8` 这类写法，年-月、年-月-日）：
+// 其中的 `-` 按标准保留，先整体遮蔽，避免被数值范围连接号规则误转。
+// 边界要求（右侧紧跟空白/CJK/字母/符号/行尾）用于区分日期与 `1000-2000年` 这类 4 位
+// 数字范围（后者右侧是 4 位数字，不满足 1-2 位月日的边界）。
+const DATE_EDGE = `[ \\t\\u3001-\\u303f\\u4e00-\\u9fff\\uac00-\\ud7af\\uf900-\\ufaff\\uff01-\\uffefA-Za-z%℃°]`;
+const RE_DATE = new RegExp(
+  `(\\d{4})-(\\d{1,2})(?:-(\\d{1,2}))?(?=${DATE_EDGE}|$)`,
+  'g',
+);
+
+// 数值范围连接号：`数字-数字`，右侧数字后（可先跳过空格）紧跟**实义量词/单位**
+// （汉字或字母/符号单位）时，`-` 按 5.1.3 改为一字线。lookahead 刻意排除 CJK
+// 标点与全角标点，避免电话号 `010-12345678，` 这类「数字后直接跟标点」被误转。
+// 左侧数字可附带 `%℃°`（如 `10%-20%`）。排除电话号 `010-12345678`（后无量词）、
+// 减号 `5-3=2`（后跟 `=`）。
+const RE_RANGE_DASH = new RegExp(
+  `(\\d[\\d.,]*[%℃°]?)-(\\d[\\d.,]*)(?=[ \\t]*(?:[\\u4e00-\\u9fff\\uf900-\\ufaff]|[A-Za-z]|%|℃|°))`,
+  'g',
+);
+
+/**
+ * 单个非保护片段的数字形式规范。
+ * @param {string} run
+ * @param {object} stats
+ * @returns {string}
+ */
+function normalizeNumRun(run, stats) {
+  let s = run;
+  // 5.1.4 日期扩展格式的连接号按标准保留，先以私用区占位符遮蔽
+  s = s.replace(RE_DATE, (_m, y, mth, day) => `${y}\uE002${mth}${day ? `\uE002${day}` : ''}`);
+  // 5.1.2 纯小数补定位 0
+  s = s.replace(RE_PLAIN_DECIMAL, () => {
+    stats.nums += 1;
+    return '0.';
+  });
+  // 5.1.3 数值范围连接号 → 一字线
+  s = s.replace(RE_RANGE_DASH, (_m, a, b) => {
+    stats.nums += 1;
+    return `${a}—${b}`;
+  });
+  // 还原日期连接号
+  s = s.replaceAll('\uE002', '-');
+  return s;
+}
+
+/**
+ * 数字形式规范（GB/T 15835—2011）：纯小数补 0、数值范围连接号一字线。
+ * 只处理受保护区域之外的片段；代码块、行内代码、URL 等内的写法原样保留。
+ *
+ * @param {string} text
+ * @param {Uint8Array} mask
+ * @param {object} stats
+ */
+export function normalizeNumForms(text, mask, stats) {
+  const runs = maskRuns(text, mask).map((run) =>
+    run.protected ? run.text : normalizeNumRun(run.text, stats),
   );
   return [...runs].join('');
 }
@@ -1040,12 +1240,13 @@ export function buildMask(text, opts, extra) {
 
 /**
  * 对单段文本执行规范化。
- * 流程：冗余空白清理 → 数字/字母/标点 → 繁转简 → 悬空标点。
+ * 流程：冗余空白清理 → 数字/字母/标点 → 繁转简 → 标点形式规范 → 数字形式规范 → 悬空标点。
  *
- * 顺序是硬约束：空白清理与悬空标点都会**改变文本长度**，而保护掩码是按索引
- * 标注的。空白清理之后必须重算掩码（下方已处理）；悬空标点则必须放在最后一步
- * ——它之后不再有依赖掩码的操作，因此无需重算。（曾把它放在繁转简之前，掩码
- * 整体前移，导致「安倍晋三」的保护错落到「倍晋三與」上。）
+ * 顺序是硬约束：空白清理、标点形式规范、数字形式规范与悬空标点都会**改变文本长度**，
+ * 而保护掩码是按索引标注的。空白清理、标点形式规范与数字形式规范之后必须重算掩码
+ * （下方已处理）；悬空标点则必须放在最后一步——它之后不再有依赖掩码的操作，因此无需
+ * 重算。（曾把它放在繁转简之前，掩码整体前移，导致「安倍晋三」的保护错落到
+ * 「倍晋三與」上。）
  * 数字/字母/标点三步都是等长替换，不影响掩码。
  *
  * @param {string} text
@@ -1057,6 +1258,8 @@ export function normalizeText(text, opts, convert) {
     digits: 0,
     letters: 0,
     punct: 0,
+    marks: 0,
+    nums: 0,
     whitespace: 0,
     dangling: 0,
     hanzi: 0,
@@ -1080,6 +1283,24 @@ export function normalizeText(text, opts, convert) {
   }
   if (opts.doT2s) {
     working = convertHanzi(working, mask, convert, stats);
+  }
+  if (opts.doMarks) {
+    // 标点形式规范（破折号、省略号）会改变文本长度，必须在悬空标点清理之前
+    // 执行，且执行后重建掩码，否则悬空标点阶段掩码索引整体错位。
+    const marked = normalizePunctMarks(working, mask, stats);
+    if (marked !== working) {
+      working = marked;
+      mask = buildMask(working, opts, extra);
+    }
+  }
+  if (opts.doNums) {
+    // 数字形式规范（纯小数补 0、数值范围连接号）会改变文本长度（.5 → 0.5），
+    // 同样必须放在悬空标点清理之前，并在其后重建掩码。
+    const numbered = normalizeNumForms(working, mask, stats);
+    if (numbered !== working) {
+      working = numbered;
+      mask = buildMask(working, opts, extra);
+    }
   }
   // 悬空标点清理会缩短文本，必须放在最后（见上方流程说明）
   if (opts.doDangling) {
@@ -1184,7 +1405,14 @@ function readStdin(inputEncoding = null) {
 
 function emitReport(label, stats, backend, asJson, enc = null) {
   const total =
-    stats.digits + stats.letters + stats.punct + stats.whitespace + stats.dangling + stats.hanzi;
+    stats.digits +
+    stats.letters +
+    stats.punct +
+    stats.marks +
+    stats.nums +
+    stats.whitespace +
+    stats.dangling +
+    stats.hanzi;
   const encTag = enc ? ` (${enc.encoding}${enc.confidence === 'high' ? '' : `, ${enc.confidence}`})` : '';
   if (asJson) {
     process.stderr.write(
@@ -1194,7 +1422,7 @@ function emitReport(label, stats, backend, asJson, enc = null) {
   }
   process.stderr.write(
     `[report] ${label}: 数字 ${stats.digits} / 字母 ${stats.letters} / 标点 ${stats.punct} / ` +
-      `空白 ${stats.whitespace} / 悬空标点 ${stats.dangling} / 繁简 ${stats.hanzi} ` +
+      `规范 ${stats.marks} / 数字规范 ${stats.nums} / 空白 ${stats.whitespace} / 悬空标点 ${stats.dangling} / 繁简 ${stats.hanzi} ` +
       `/ 共 ${total} 处  (backend=${backend})${encTag}\n`,
   );
   for (const ex of stats.examples.slice(0, 12)) {
@@ -1254,10 +1482,12 @@ const HELP = `normalize.mjs — 中文文本字形级规范化（Node.js ESM，�
 转换控制:
   --format auto|md|text      输入格式，默认按扩展名判断
   --period ideographic|fullwidth|keep   句点策略，默认 ideographic（. → 。）
-  --quotes fullwidth|curly|keep         引号策略，默认 fullwidth（" → ＂）
+  --quotes fullwidth|curly|keep         引号策略，默认 curly（" → “”，GB/T 15834—2011 形式）
   --symbols                  额外转换 @ # $ % & * + = / \\ ^ _ 等半角符号
   --no-t2s / --no-punct / --no-digits   单独关闭某一类转换
   --no-letters               关闭全角英文字母转半角（ＡＢＣ → ABC，默认开启）
+  --no-marks                 关闭标点形式规范（破折号、省略号按 GB/T 15834—2011 规范化，默认开启）
+  --no-nums                  关闭数字形式规范（纯小数补 0、数值范围连接号按 GB/T 15835—2011 规范化，默认开启）
   --whitespace blank|full|off           冗余空字符清理，默认 blank
                              blank: 3+ 换行压到 2、空白行清空、文首/文末空行收敛
                              full: 在 blank 之上再删每行行尾空白（含全角空格）
@@ -1304,6 +1534,8 @@ const CLI_OPTIONS = Object.freeze({
   'no-digits': { type: 'boolean', default: false },
   'no-letters': { type: 'boolean', default: false },
   'no-dangling': { type: 'boolean', default: false },
+  'no-marks': { type: 'boolean', default: false },
+  'no-nums': { type: 'boolean', default: false },
   'print-scripts': { type: 'boolean', default: false },
   stdout: { type: 'boolean', default: false },
   text: { type: 'string' },
@@ -1311,7 +1543,7 @@ const CLI_OPTIONS = Object.freeze({
   suffix: { type: 'string' },
   format: { type: 'string', default: 'auto' },
   period: { type: 'string', default: 'ideographic' },
-  quotes: { type: 'string', default: 'fullwidth' },
+  quotes: { type: 'string', default: 'curly' },
   whitespace: { type: 'string', default: 'blank' },
   backend: { type: 'string', default: 'auto' },
   bom: { type: 'string', default: 'keep' },
@@ -1357,6 +1589,8 @@ export function parseCliArgs(argv) {
     doDigits: !values['no-digits'],
     doLetters: !values['no-letters'],
     doDangling: !values['no-dangling'],
+    doMarks: !values['no-marks'],
+    doNums: !values['no-nums'],
     whitespace: values.whitespace,
     period: values.period,
     quotes: values.quotes,
