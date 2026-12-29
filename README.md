@@ -1,5 +1,7 @@
 # skills
 
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
 A collection of Agent Skills. Each skill is a self-contained directory at `skills/<name>/SKILL.md`.
 
 ## License
