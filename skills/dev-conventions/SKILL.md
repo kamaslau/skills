@@ -132,7 +132,7 @@ Package management is **pnpm**:
 | ------------------- | ------------------------------- |
 | `npm install`       | `pnpm add` / `pnpm install`     |
 | `npm install -D x`  | `pnpm add -D x`                 |
-| `npx tool`          | `pnpm dlx tool`                 |
+| `npx tool`          | `pnx tool`                      |
 | `npm run build`     | `pnpm build` / `pnpm run build` |
 | `package-lock.json` | `pnpm-lock.yaml`, committed     |
 

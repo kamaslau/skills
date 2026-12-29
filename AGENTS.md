@@ -19,7 +19,7 @@ skills/<name>/
 `metadata` (with `version` and `author`), and `user-invocable` where applicable.
 `name` equals the directory name.
 
-Install a skill with `pnpm dlx skills add kamaslau/skills --skill <name>`.
+Install a skill with `pnx skills add kamaslau/skills --skill <name>`.
 
 ## Rules
 
@@ -29,7 +29,7 @@ Install a skill with `pnpm dlx skills add kamaslau/skills --skill <name>`.
 - **Markdown.** GitHub Flavored Markdown.
 - **Scripts.** Node.js only, ESM, standard library first, `node --test`. Node.js
   `>= 26` in `engines` and checked at runtime (exit code `2` on older versions).
-- **Packages.** pnpm: `pnpm add`, `pnpm dlx`, `pnpm test`. Never run
+- **Packages.** pnpm: `pnpm add`, `pnx`, `pnpm test`. Never run
   `npm install` or `npx` for repository work.
 - **Git.** Do not push, tag, or open a pull request unless asked. Draft a
   Conventional Commit message instead of committing by default.
