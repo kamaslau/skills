@@ -1,3 +1,5 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
 # OS & Editor
 .DS_Store
 .vscode/
@@ -8,6 +10,42 @@ node_modules/
 package-lock.json
 pnpm-debug.log*
 
-# Local agent workspace data
-.agents/memories/
-.agents/.backups/
+# .agents Protocol: protocol-managed backups are machine-local, not source.
+/.agents/.backups/
+
+# Agent tooling scratch. `.agents/memories/project-memory.md` is the project's
+# only memory store (see `.agents/agents.md`); these directories are where editors
+# and agents keep their own local state, and none of it belongs in the tree.
+/.acode/
+/.aider*
+/.amazonq/
+/.amp/
+/.augment/
+/.claude/
+/.cline/
+/.codebuddy/
+/.codex/
+/.cody/
+/.continue/
+/.copilot/
+/.crush/
+/.cursor/
+/.devin/
+/.dsh/
+/.factory/
+/.gemini/
+/.goose/
+/.junie/
+/.kilocode/
+/.kiro/
+/.opencode/
+/.openhands/
+/.qodo/
+/.qwen/
+/.trae/
+/.vibe/
+/.void/
+/.windsurf/
+/.workbuddy/
+/.zed/
+/.zencoder/
