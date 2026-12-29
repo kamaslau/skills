@@ -345,6 +345,22 @@ function mergeSpans(spans) {
 
 const RE_MD_TABLE_SEP = /^\|?[ \t]*:?-{2,}:?[ \t]*(\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/;
 
+// 行内结构模式：提升为模块级常量，避免每次调用 structuralSpans（掩码可能重建
+// 多次）时重复编译正则。md 专属的脚注引用与属性块单独列出。
+const INLINE_PATTERNS = Object.freeze([
+  '`[^`\\n]*`', // 行内代码
+  '<!--[\\s\\S]*?-->', // HTML 注释
+  '</?[A-Za-z][A-Za-z0-9-]*(?:\\s[^<>]*?)?/?>', // HTML 标签
+  '(?:https?|ftp)://[^\\s<>"\'）】]+', // URL
+  '(?<![\\w.])www\\.[^\\s<>"\'）】]+',
+  '[\\w.+-]+@[\\w-]+\\.[\\w.-]+', // 邮箱
+  '[A-Za-z]:\\\\[^\\s<>"\'）】]*', // Windows 路径
+  '(?<![\\w])/(?:usr|home|etc|var|tmp|opt|mnt|Users|Applications|Library)/[^\\s<>"\'）】]*',
+  '\\$\\$[\\s\\S]+?\\$\\$', // 块级公式
+  '(?<!\\$)\\$(?![\\s$])([^$\\n]+?)(?<![\\s])\\$(?!\\$)', // 行内公式
+]);
+const MD_INLINE_PATTERNS = Object.freeze(['\\[\\^[^\\]\\n]*\\]', '\\{[^{}\\n]*\\}']);
+
 /**
  * 代码块、Markdown 语法结构、URL/邮箱/路径等「永不改动」的区域。
  * @param {string} text
@@ -408,20 +424,8 @@ export function structuralSpans(text, fmt, protectFrontmatter = true) {
   }
 
   // 行内结构
-  const inline = [
-    '`[^`\\n]*`', // 行内代码
-    '<!--[\\s\\S]*?-->', // HTML 注释
-    '</?[A-Za-z][A-Za-z0-9-]*(?:\\s[^<>]*?)?/?>', // HTML 标签
-    '(?:https?|ftp)://[^\\s<>"\'）】]+', // URL
-    '(?<![\\w.])www\\.[^\\s<>"\'）】]+',
-    '[\\w.+-]+@[\\w-]+\\.[\\w.-]+', // 邮箱
-    '[A-Za-z]:\\\\[^\\s<>"\'）】]*', // Windows 路径
-    '(?<![\\w])/(?:usr|home|etc|var|tmp|opt|mnt|Users|Applications|Library)/[^\\s<>"\'）】]*',
-    '\\$\\$[\\s\\S]+?\\$\\$', // 块级公式
-    '(?<!\\$)\\$(?![\\s$])([^$\\n]+?)(?<![\\s])\\$(?!\\$)', // 行内公式
-  ];
-  if (md) inline.push('\\[\\^[^\\]\\n]*\\]', '\\{[^{}\\n]*\\}');
-  for (const src of inline) {
+  const patterns = md ? [...INLINE_PATTERNS, ...MD_INLINE_PATTERNS] : INLINE_PATTERNS;
+  for (const src of patterns) {
     for (const m of text.matchAll(new RegExp(src, 'g'))) {
       spans.push([m.index, m.index + m[0].length]);
     }
@@ -767,19 +771,19 @@ function collapseRun(run, mode, prevIsNewline) {
   let s = run.text;
   if (mode === 'full') {
     // 行尾空白与文末空白
-    s = s.replace(/[ \t　]+(?=\r?\n|$)/g, '');
+    s = s.replace(RE_WS_TRAILING_FULL, '');
   } else {
     // 仅清空「空白行」：整行只有空格 / 制表 / 全角空格
-    s = s.replace(/(?<=\r?\n)[ \t　]+(?=\r?\n|$)/g, '');
-    if (run.start === 0) s = s.replace(/^[ \t　]+(?=\r?\n|$)/, '');
+    s = s.replace(RE_WS_BLANK_LINE, '');
+    if (run.start === 0) s = s.replace(RE_WS_LEAD_BLANK, '');
   }
-  s = s.replace(/(?:\r?\n)(?:[ \t　]*\r?\n){2,}/g, (m) =>
+  s = s.replace(RE_WS_MULTI_NEWLINE, (m) =>
     m.startsWith('\r\n') ? '\r\n\r\n' : '\n\n',
   );
   // 若片段紧接在一个换行之后（上一片段结尾不可删），本片段开头的换行
   // 属于同一串换行：为凑满「至多两个」只保留一个。
   if (prevIsNewline) {
-    s = s.replace(/^(?:\r?\n){2,}/, (m) => (m.startsWith('\r\n') ? '\r\n' : '\n'));
+    s = s.replace(RE_WS_LEAD_NEWLINES, (m) => (m.startsWith('\r\n') ? '\r\n' : '\n'));
   }
   return s;
 }
