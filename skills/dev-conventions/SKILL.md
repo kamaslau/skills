@@ -1,7 +1,7 @@
 ---
 name: dev-conventions
 repo: https://github.com/kamaslau/skills
-description: "House rules for code comments, developer documentation, UI icons, and helper scripts: en-US prose by default, GitHub Flavored Markdown, Lucide SVG icons inlined with currentColor, and scripts in Node.js or Go only (system Node first, pnpm over npm). Use when writing or reviewing comments (注释 / 代码注释), README or design docs (文档 / 开发文档), Markdown tables and task lists, an icon for a UI affordance (图标 / icon), or any helper script (脚本 / 一次性脚本 / 写个脚本 / automation)."
+description: "House rules for code comments, developer documentation, UI icons, helper scripts, runtime currency, and documentation structure: en-US prose by default, GitHub Flavored Markdown, Lucide SVG icons inlined with currentColor, scripts in Node.js or Go only (system Node first, pnpm over npm), no syntax or features that the next runtime major/LTS deprecates, and one home per feature description. Use when writing or reviewing comments (注释 / 代码注释), README or design docs (文档 / 开发文档), Markdown tables and task lists, an icon for a UI affordance (图标 / icon), a helper script (脚本 / 一次性脚本 / 写个脚本 / automation), or runtime and documentation structure."
 metadata:
   author: "Kamas Lau"
   version: "1.0.0"
@@ -10,7 +10,7 @@ user-invocable: false
 
 # Development conventions (dev-conventions)
 
-Four rules that apply to every file written in this workspace. They are defaults:
+Six rules that apply to every file written in this workspace. They are defaults:
 an explicit instruction in the conversation wins for that deliverable, and is
 recorded in memory so the next session does not re-argue it.
 
@@ -139,6 +139,31 @@ Package management is **pnpm**:
 Never run `npm install` in a pnpm workspace: it creates a second lockfile and a
 duplicate `node_modules` layout that the next `pnpm install` will not reconcile.
 
+## 5. Runtime currency: no deprecated syntax or features
+
+Target the current major / LTS line of the runtime and language you use.
+
+- Do not introduce syntax or features that are scheduled for deprecation in the
+  next major / LTS release. Prefer the modern, supported form from the start.
+- When editing existing code, refactor already-deprecated syntax and features as
+  part of the change. A deprecated construct left behind is a latent bug for the
+  next runtime upgrade, not a stylistic detail.
+- Before relying on a feature, check the runtime's deprecation notices and
+  migration guide; when in doubt, verify against the runtime version actually
+  in use (see the runtime resolution order in rule 4).
+
+## 6. Documentation structure: one home per description
+
+- **Feature descriptions are centralized in the project/feature documentation.**
+  Do not repeat the same description across README, design docs, and code.
+- A functional method's own description may stay where it is defined, but note
+  briefly how it couples with related features, so a reader can trace the
+  dependency without cross-referencing every file.
+- **Clean up stale, duplicated, and expired content in the same change:**
+  superseded sections, stale comments, duplicated explanations, and entries
+  that no longer match the code. A doc that keeps everything becomes unreadable
+  and then gets ignored.
+
 ## Anti-patterns
 
 - Chinese comments in an en-US file, or English headings in a zh-Hans doc.
@@ -148,6 +173,8 @@ duplicate `node_modules` layout that the next `pnpm install` will not reconcile.
 - `fill="#3b82f6"` on an icon that should follow the text colour.
 - A comment that explains _what_ the next line does.
 - README with raw URLs instead of a labelled link.
+- A runtime feature that the next major/LTS deprecates, left in place.
+- The same feature description duplicated across several documents.
 
 ## References
 

@@ -74,17 +74,21 @@ We chose PostgreSQL over MongoDB for relational integrity and billing queries.
 
 Rules for this workspace:
 
-- **One conversation, one file.** Use `.agents/memories/YYYY-MM-DD.md`. If the
-  dated file already exists, append to it and prune it — do not create
-  `...-2.md`, `...-notes.md`, or one file per step.
+- **One conversation, one file — the repository keeps a single memory
+  surface.** Use `.agents/memories/YYYY-MM-DD.md`. If the dated file already
+  exists, append to it and prune it — do not create `...-2.md`, `...-notes.md`,
+  or one file per step.
 - **Memory is current truth, not a log.** Before writing, read the whole file and
   delete entries that are **superseded, wrong, duplicated, or expired** (a
   temporary workaround that has been removed, a TODO that is done, a path that
   no longer exists). A memory file that keeps everything becomes unreadable and
   then gets ignored.
-- **Write decisions, constraints, verified facts, and commands that worked.**
-  Not transcripts, not "I am about to…", not speculation. One entry ends with
-  the reason, not just the conclusion.
+- **Record operation summaries, not logs.** Write decisions, constraints,
+  verified facts, and commands that worked — and summaries of the work itself:
+  approaches tried but not ultimately integrated, pitfalls hit, and their
+  reasons. Not transcripts, not "I am about to…", not speculation. One entry
+  ends with the reason, not just the conclusion; an entry with no learning
+  value is deleted instead of recorded.
 - **Verify before recording.** A remembered path, version, or API is checked
   against the repository in the current session; if the memory and the code
   disagree, fix the memory in the same edit.
