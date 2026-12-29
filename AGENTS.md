@@ -15,8 +15,9 @@ skills/<name>/
 └── data/         # optional: lookup tables, with an ATTRIBUTION.md
 ```
 
-`SKILL.md` frontmatter carries `name`, `repo`, `description`, `allowed-tools`,
-`version`, and `agent_created`. `name` equals the directory name.
+`SKILL.md` frontmatter carries `name`, `repo`, `description`, `compatibility`,
+`metadata` (with `version` and `author`), and `user-invocable` where applicable.
+`name` equals the directory name.
 
 Install a skill with `pnpm dlx skills add kamaslau/skills --skill <name>`.
 
@@ -45,5 +46,5 @@ Install a skill with `pnpm dlx skills add kamaslau/skills --skill <name>`.
 ```
 
 - Frontmatter complete, `name` matches the directory.
-- `package.json` `version` matches the skill's `version`.
+- `package.json` `version` matches the skill's `metadata.version`.
 - Every `skills/...` link in the README resolves.
