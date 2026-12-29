@@ -1,7 +1,7 @@
 ---
 name: agents-protocol
 repo: https://github.com/kamaslau/skills
-description: "Operate any repository on the .agents Protocol: read the workspace contract (AGENTS.md, .agents/agents.md, memories, skills) before touching code; keep project memory in <repo>/.agents/memories as one pruned file per conversation; keep reusable project procedures in <repo>/.agents/skills; scaffold new workspaces under ~/Demos with a lowercase-hyphenated name. Use at the start of a session in an unfamiliar repository, when the user says 遵守 .agents Protocol / 遵循 .agents 规范, when creating or tidying .agents directories, when writing, updating or pruning memories (记忆 / memory / 记住), or when a new project starts without a named local directory (新建仓库 / 新项目)."
+description: "Operate any repository on the .agents Protocol: read the workspace contract (AGENTS.md, .agents/agents.md, memories, skills) before touching code; leave the pointer note in the repository's AGENTS.md and keep project rules in .agents/agents.md; keep project memory in <repo>/.agents/memories as one pruned file per conversation; keep reusable project procedures in <repo>/.agents/skills; scaffold new workspaces under ~/Demos with a lowercase-hyphenated name. Use at the start of a session in an unfamiliar repository, when the user says 遵守 .agents Protocol / 遵循 .agents 规范, when creating or tidying .agents directories, when writing, updating or pruning memories (记忆 / memory / 记住), or when a new project starts without a named local directory (新建仓库 / 新项目)."
 metadata:
   author: "Kamas Lau"
   version: "1.0.0"
@@ -30,8 +30,8 @@ shallowly by key; skills, memories, agents, and tasks merge by `id`.
 At the start of a session in a repository you have not seen before, read what
 exists, in this order:
 
-1. `AGENTS.md` at the repo root, then `.agents/agents.md` — build, test, and
-   style rules.
+1. `AGENTS.md` at the repo root — the pointer note (see Step 2); then
+   `.agents/agents.md` — the actual build, test, and style rules.
 2. `.agents/system-prompt.md` — role and tone, if present.
 3. `.agents/memories/*.md` — decisions already made, so they are not re-litigated.
 4. `.agents/skills/*/` — procedures this project has already codified.
@@ -55,6 +55,40 @@ empty `memories/` directory is noise in every future diff.
 A project fact belongs to the project. Never write repository-specific knowledge
 into `~/.agents/skills/<name>/SKILL.md`; a global skill must stay valid in every
 repository that loads it.
+
+## Step 2a — AGENTS.md is a pointer, not the contract
+
+Leave the following note in the repository's `AGENTS.md`, verbatim:
+
+```markdown
+**This file is a pointer, not the contract.** It exists only to route agents
+working in current repository to the actual workspace agent instructions:
+[`.agents/agents.md`](.agents/agents.md), laid out per
+[the .agents Protocol](https://dotagentsprotocol.com/). That file is the only
+source of truth for project rules — do not add custom notes here.
+
+Read these before touching code:
+
+| What                                                    | Where                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Full workspace contract (layout, rules, memory, checks) | [.agents/agents.md](.agents/agents.md)                                   |
+| Repository memory (single file, pruned on write)        | [.agents/memories/project-memory.md](.agents/memories/project-memory.md) |
+| Project-scoped procedures                               | `.agents/skills/`                |
+
+Human-facing documentation — architecture, design, and the public feature set —
+lives in [`docs/`](docs/README.md). Brief, setup, environment variables, and
+deployment notes are in the [README](README.md).
+```
+
+Rules for this file:
+
+- `AGENTS.md` contains **only** the pointer note. Project rules are the sole
+  content of `.agents/agents.md`; do not duplicate rules, notes, or examples
+  into `AGENTS.md`.
+- When a repository has no `AGENTS.md`, create it with this note.
+- When a repository already has a `AGENTS.md` that carries custom rules, migrate
+  those rules into `.agents/agents.md` and rewrite `AGENTS.md` to the pointer
+  note — the pointer keeps a single source of truth.
 
 ## Step 3 — Memory: one file per conversation, pruned on write
 
@@ -129,6 +163,7 @@ git -C ~/Demos/<name> init
 
 Scaffold only what the project needs:
 
+- `AGENTS.md` — the pointer note (see Step 2a).
 - `.gitignore` — `node_modules/`, `.DS_Store`, `.agents/memories/`, build output.
 - `README.md` — what the project is, how to run it, one example.
 - `.agents/memories/YYYY-MM-DD.md` — the first decision (why this project exists,
