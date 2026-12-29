@@ -2,9 +2,7 @@
 name: agents-protocol
 repo: https://github.com/kamaslau/skills
 description: "Operate any repository on the .agents Protocol: read the workspace contract (AGENTS.md, .agents/agents.md, memories, skills) before touching code; keep project memory in <repo>/.agents/memories as one pruned file per conversation; keep reusable project procedures in <repo>/.agents/skills; scaffold new workspaces under ~/Demos with a lowercase-hyphenated name. Use at the start of a session in an unfamiliar repository, when the user says 遵守 .agents Protocol / 遵循 .agents 规范, when creating or tidying .agents directories, when writing, updating or pruning memories (记忆 / memory / 记住), or when a new project starts without a named local directory (新建仓库 / 新项目)."
-allowed-tools: Bash, Read, Edit, Write, Glob, Grep
-version: 1.0.0
-agent_created: true
+user-invocable: false
 ---
 
 # Sessions on the .agents Protocol (agents-protocol)
@@ -16,10 +14,10 @@ lives**, **where memory goes**, and **how a new workspace is created**.
 
 Two layers, same layout:
 
-| Layer | Path | Role |
-| --- | --- | --- |
-| Global | `~/.agents/` | canonical config, shared by every project |
-| Workspace | `<repo>/.agents/` | overrides, committed with the project |
+| Layer     | Path              | Role                                      |
+| --------- | ----------------- | ----------------------------------------- |
+| Global    | `~/.agents/`      | canonical config, shared by every project |
+| Workspace | `<repo>/.agents/` | overrides, committed with the project     |
 
 Merge order is `~/.agents` → `./.agents`: workspace wins. JSON files merge
 shallowly by key; skills, memories, agents, and tasks merge by `id`.
@@ -37,19 +35,19 @@ exists, in this order:
 5. `.agents/mcp.json` and `.agents/models.json` — only when a tool or model is
    missing, not by default.
 
-Files are optional. The protocol is *adopted incrementally*: a repo with only
+Files are optional. The protocol is _adopted incrementally_: a repo with only
 `AGENTS.md` is compliant. Never create all four directories "to be safe" — an
 empty `memories/` directory is noise in every future diff.
 
 ## Step 2 — Route every write to the right layer
 
-| Artifact | Location | Committed? |
-| --- | --- | --- |
-| Project instructions | `AGENTS.md` or `.agents/agents.md` | yes |
-| Project memory | `<repo>/.agents/memories/` | no (gitignore it) |
-| Project skill | `<repo>/.agents/skills/<name>/SKILL.md` | usually yes |
-| Global skill | `~/.agents/skills/<name>/SKILL.md` | n/a |
-| Session scratch work | the conversation | no |
+| Artifact             | Location                                | Committed?        |
+| -------------------- | --------------------------------------- | ----------------- |
+| Project instructions | `AGENTS.md` or `.agents/agents.md`      | yes               |
+| Project memory       | `<repo>/.agents/memories/`              | no (gitignore it) |
+| Project skill        | `<repo>/.agents/skills/<name>/SKILL.md` | usually yes       |
+| Global skill         | `~/.agents/skills/<name>/SKILL.md`      | n/a               |
+| Session scratch work | the conversation                        | no                |
 
 A project fact belongs to the project. Never write repository-specific knowledge
 into `~/.agents/skills/<name>/SKILL.md`; a global skill must stay valid in every
@@ -67,6 +65,7 @@ content: PostgreSQL with Drizzle ORM
 importance: high
 tags: database, architecture, orm
 ---
+
 We chose PostgreSQL over MongoDB for relational integrity and billing queries.
 ```
 

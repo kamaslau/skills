@@ -27,7 +27,7 @@ Install a skill with `pnpm dlx skills add kamaslau/skills --skill <name>`.
   rather than being translated as a side effect.
 - **Markdown.** GitHub Flavored Markdown.
 - **Scripts.** Node.js only, ESM, standard library first, `node --test`. Node.js
-  `>= 22` in `engines` and checked at runtime (exit code `2` on older versions).
+  `>= 26` in `engines` and checked at runtime (exit code `2` on older versions).
 - **Packages.** pnpm: `pnpm add`, `pnpm dlx`, `pnpm test`. Never run
   `npm install` or `npx` for repository work.
 - **Git.** Do not push, tag, or open a pull request unless asked. Draft a

@@ -2,9 +2,6 @@
 name: release-notes
 repo: https://github.com/kamaslau/skills
 description: "Generate a release document (release notes / changelog entry) for a version or tag from a local git range, using the section model of vercel/next.js: Core / Documentation / Example / Misc Changes plus deduplicated Credits. Deterministic, offline, zero-dependency Node.js; the only editorial step left to the agent is the Highlights block. Use when the user asks for 发布说明 / 发行说明 / 更新日志 / release notes / changelog for a tag, version, sprint or date range, when preparing a GitHub Release body, or when auditing what actually shipped between two refs."
-allowed-tools: Bash, Read, Edit, Write
-version: 1.0.0
-agent_created: true
 ---
 
 # Release notes (release-notes)
@@ -38,7 +35,7 @@ document, byte for byte, so a regenerated file diffs cleanly in review.
 
 ## Runtime
 
-Node.js **>= 22** and `git` **>= 2.31** (the latter only for `--include-merges`).
+Node.js **>= 26** and `git` **>= 2.31** (the latter only for `--include-merges`).
 No npm dependencies, no network access. The script refuses to run on older Node
 (exit code `2`) instead of producing a subtly different classification.
 
@@ -84,7 +81,7 @@ The JSON is the review surface: `total`, one object per section, per-entry
   `Core Changes` usually means the preset does not match the repository layout —
   see Step 3.
 - **Untitled noise.** Entries reading `update`, `wip`, `fix build`, `Merge
-  branch 'main'` are not release-note material. They are the signal to add
+branch 'main'` are not release-note material. They are the signal to add
   `--dedupe-titles` (backport-heavy branches) or to fix the commit history.
   Version-bump commits (`chore: release v1.2.3`, `v1.2.3`, `chore(release): …`)
   are dropped automatically and reported on stderr, because they restate the
@@ -95,13 +92,13 @@ The JSON is the review surface: `total`, one object per section, per-entry
 
 ### Step 3 — Pick the preset that matches the repository
 
-| Repository shape | Preset | Section order produced |
-| --- | --- | --- |
-| Monorepo, sections by product area (Next.js-style) | `nextjs` (default) | Breaking → Core → Documentation → Example → Misc → Credits |
-| Conventional Commits, sections by change type | `conventional` | Breaking → Features → Bug Fixes → Performance → Refactors → Documentation → Tests → Build & CI → Other → Credits |
-| Anything else | `--config notes.config.json` | whatever the file declares |
+| Repository shape                                   | Preset                       | Section order produced                                                                                           |
+| -------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Monorepo, sections by product area (Next.js-style) | `nextjs` (default)           | Breaking → Core → Documentation → Example → Misc → Credits                                                       |
+| Conventional Commits, sections by change type      | `conventional`               | Breaking → Features → Bug Fixes → Performance → Refactors → Documentation → Tests → Build & CI → Other → Credits |
+| Anything else                                      | `--config notes.config.json` | whatever the file declares                                                                                       |
 
-The two presets differ in *classification precedence*, not just in labels:
+The two presets differ in _classification precedence_, not just in labels:
 
 - `nextjs` is **glob-first**. Next.js derives sections from PR labels, and those
   labels are produced from changed-file globs (`.github/actions/pr-auto-label`),
@@ -118,11 +115,19 @@ Custom layout without touching the CLI:
   "strategy": "globs-first",
   "breaking": { "key": "breaking", "title": "Breaking Changes" },
   "sections": [
-    { "key": "web", "title": "Web App", "globs": ["apps/web/**"], "types": ["feat"] },
+    {
+      "key": "web",
+      "title": "Web App",
+      "globs": ["apps/web/**"],
+      "types": ["feat"]
+    },
     { "key": "api", "title": "API", "globs": ["services/api/**"] }
   ],
   "fallback": { "key": "misc", "title": "Misc Changes" },
-  "credits": { "title": "Credits", "template": "Huge thanks to {names} for helping!" }
+  "credits": {
+    "title": "Credits",
+    "template": "Huge thanks to {names} for helping!"
+  }
 }
 ```
 
@@ -187,29 +192,29 @@ Final checklist:
 
 ## Parameters
 
-| Flag | Effect |
-| --- | --- |
-| `--repo <dir>` | repository path, default `cwd` |
-| `--from <ref>` | range start, exclusive; default previous tag (`--abbrev=0`) |
-| `--to <ref>` | range end, inclusive; default `HEAD` |
-| `--version <label>` | document version; default tag at `--to`, else `unreleased` |
-| `--preset <name>` | `nextjs` (default) or `conventional` |
-| `--config <file>` | JSON overriding `strategy` / `breaking` / `sections` / `fallback` / `credits` |
-| `--format <name>` | `doc` (default), `release-body`, `json` |
-| `--out <file>` | write to disk instead of stdout; parent directories are created |
-| `--section-level <n>` | heading level in `release-body`, default `3` |
-| `--order <asc\|desc>` | entry order inside a section, default `asc` (oldest first) |
-| `--keep-prefix` | keep `fix(router):` style prefixes |
-| `--dedupe-titles` | drop later commits whose cleaned title repeats (backport branches) |
-| `--include-merges` | read merge commits too (merge-based repositories) |
-| `--include-bots` | keep `dependabot[bot]` / `renovate` in Credits |
-| `--keep-release-commits` | keep `chore: release v1.2.3` / `v1.2.3` commits (dropped by default) |
-| `--no-credits` | omit the Credits section |
-| `--no-highlights` | omit the Highlights placeholder |
-| `--no-links` | render `#123` instead of `[#123](url)` |
-| `--repo-url <url>` | override the detected `origin` URL (GitHub/GitLab/self-hosted) |
-| `--check` | exit `1` when the range yields no entries |
-| `-h`, `--help` | usage |
+| Flag                     | Effect                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| `--repo <dir>`           | repository path, default `cwd`                                                |
+| `--from <ref>`           | range start, exclusive; default previous tag (`--abbrev=0`)                   |
+| `--to <ref>`             | range end, inclusive; default `HEAD`                                          |
+| `--version <label>`      | document version; default tag at `--to`, else `unreleased`                    |
+| `--preset <name>`        | `nextjs` (default) or `conventional`                                          |
+| `--config <file>`        | JSON overriding `strategy` / `breaking` / `sections` / `fallback` / `credits` |
+| `--format <name>`        | `doc` (default), `release-body`, `json`                                       |
+| `--out <file>`           | write to disk instead of stdout; parent directories are created               |
+| `--section-level <n>`    | heading level in `release-body`, default `3`                                  |
+| `--order <asc\|desc>`    | entry order inside a section, default `asc` (oldest first)                    |
+| `--keep-prefix`          | keep `fix(router):` style prefixes                                            |
+| `--dedupe-titles`        | drop later commits whose cleaned title repeats (backport branches)            |
+| `--include-merges`       | read merge commits too (merge-based repositories)                             |
+| `--include-bots`         | keep `dependabot[bot]` / `renovate` in Credits                                |
+| `--keep-release-commits` | keep `chore: release v1.2.3` / `v1.2.3` commits (dropped by default)          |
+| `--no-credits`           | omit the Credits section                                                      |
+| `--no-highlights`        | omit the Highlights placeholder                                               |
+| `--no-links`             | render `#123` instead of `[#123](url)`                                        |
+| `--repo-url <url>`       | override the detected `origin` URL (GitHub/GitLab/self-hosted)                |
+| `--check`                | exit `1` when the range yields no entries                                     |
+| `-h`, `--help`           | usage                                                                         |
 
 Exit codes: `0` success, `1` `--check` found nothing, `2` usage/configuration/git error.
 

@@ -2,9 +2,7 @@
 name: git-workflow
 repo: https://github.com/kamaslau/skills
 description: "Commit hygiene for this workspace: never push, tag, or open a pull request unless the user explicitly asks; prepare a concise Conventional-Commit message instead of committing by default; keep one logical change per commit and never rewrite shared history. Use when staging or committing changes, when writing a commit message (提交信息 / commit message / 写个 commit), when the user asks 要不要 push / 推送 / 提交, or when preparing a branch for review."
-allowed-tools: Bash, Read, Grep
-version: 1.0.0
-agent_created: true
+user-invocable: false
 ---
 
 # Git workflow (git-workflow)
@@ -14,13 +12,13 @@ and the user decides when it becomes history.
 
 ## Default posture
 
-| Action | Default | When it changes |
-| --- | --- | --- |
-| `git add` | only the files the task touched | never `git add -A` on a dirty tree |
-| `git commit` | not run; message drafted and shown | user says 提交 / commit it |
-| `git push` | **never** | user says 推送 / push / upload explicitly |
-| tag, release, PR | never | explicit request names the tag or target |
-| `--force`, `--amend`, rebase | never on shared history | explicit request, plus a reason |
+| Action                       | Default                            | When it changes                           |
+| ---------------------------- | ---------------------------------- | ----------------------------------------- |
+| `git add`                    | only the files the task touched    | never `git add -A` on a dirty tree        |
+| `git commit`                 | not run; message drafted and shown | user says 提交 / commit it                |
+| `git push`                   | **never**                          | user says 推送 / push / upload explicitly |
+| tag, release, PR             | never                              | explicit request names the tag or target  |
+| `--force`, `--amend`, rebase | never on shared history            | explicit request, plus a reason           |
 
 "Commit it and push" is one authorization for both, in that order. "Commit it" is
 authorization for the commit only — stop there and say the push was not run.
@@ -30,19 +28,19 @@ authorization for the commit only — stop there and say the push was not run.
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`,
 English, imperative mood, no trailing period, subject ≤ 72 characters.
 
-| Type | Use for |
-| --- | --- |
-| `feat` | new behaviour |
-| `fix` | bug fix |
-| `docs` | documentation only |
-| `refactor` | behaviour-preserving restructure |
-| `perf` | measurable performance change |
-| `test` | tests only |
+| Type           | Use for                               |
+| -------------- | ------------------------------------- |
+| `feat`         | new behaviour                         |
+| `fix`          | bug fix                               |
+| `docs`         | documentation only                    |
+| `refactor`     | behaviour-preserving restructure      |
+| `perf`         | measurable performance change         |
+| `test`         | tests only                            |
 | `build` / `ci` | build system, dependencies, pipelines |
-| `chore` | maintenance that fits nothing above |
+| `chore`        | maintenance that fits nothing above   |
 
 Body (optional) answers **why** and **what changes for the caller**, wrapped at
-72 columns; the diff already answers *what*. Footers carry references:
+72 columns; the diff already answers _what_. Footers carry references:
 
 ```text
 fix(bookmarks): keep the newest duplicate when URLs differ by fragment
@@ -56,7 +54,7 @@ Refs: #142
 
 Rules for the message:
 
-- One commit, one reason. A diff that fixes a bug *and* reformats a file becomes
+- One commit, one reason. A diff that fixes a bug _and_ reformats a file becomes
   two commits, each with its own message; propose the split before committing.
 - Scope is the module or area (`bookmarks`, `auth`), not a file path.
 - No "update files", "fix bug", "wip", "minor changes".

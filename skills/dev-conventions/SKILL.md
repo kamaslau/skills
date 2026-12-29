@@ -2,9 +2,7 @@
 name: dev-conventions
 repo: https://github.com/kamaslau/skills
 description: "House rules for code comments, developer documentation, UI icons, and helper scripts: en-US prose by default, GitHub Flavored Markdown, Lucide SVG icons inlined with currentColor, and scripts in Node.js or Go only (system Node first, pnpm over npm). Use when writing or reviewing comments (注释 / 代码注释), README or design docs (文档 / 开发文档), Markdown tables and task lists, an icon for a UI affordance (图标 / icon), or any helper script (脚本 / 一次性脚本 / 写个脚本 / automation)."
-allowed-tools: Bash, Read, Edit, Write
-version: 1.0.0
-agent_created: true
+user-invocable: false
 ---
 
 # Development conventions (dev-conventions)
@@ -23,11 +21,11 @@ Unless the user declares another language, write in **en-US**:
 
 Exceptions, applied narrowly:
 
-| Situation | Language |
-| --- | --- |
-| User asks for a Chinese doc or a zh-Hans product | zh-Hans for that file |
-| The file being edited is already consistently in another language | keep that language — do not translate the file as a side effect |
-| Domain terms with no stable English form (Chinese regulation names, legal article numbers) | keep the original and gloss it once |
+| Situation                                                                                  | Language                                                        |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| User asks for a Chinese doc or a zh-Hans product                                           | zh-Hans for that file                                           |
+| The file being edited is already consistently in another language                          | keep that language — do not translate the file as a side effect |
+| Domain terms with no stable English form (Chinese regulation names, legal article numbers) | keep the original and gloss it once                             |
 
 Rules that keep the mix honest:
 
@@ -65,9 +63,18 @@ rather than drawing it, and inline the SVG so it inherits colour and size from
 CSS:
 
 ```html
-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-     fill="none" stroke="currentColor" stroke-width="2"
-     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="20"
+  height="20"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
   <path d="M20 6 9 17l-5-5" />
 </svg>
 ```
@@ -78,7 +85,7 @@ Icon rules:
   `stroke="currentColor"` — never a hard-coded hex colour.
 - Size and colour come from the surrounding CSS (`width`/`height` attributes are
   a fallback, not the styling mechanism).
-- Decorative icons carry `aria-hidden="true"`; an icon that *is* the control gets
+- Decorative icons carry `aria-hidden="true"`; an icon that _is_ the control gets
   an accessible name (`<title>` inside the SVG, or `aria-label` on the button).
 - Icons are ISC-licensed: keep the licence note in the repository's third-party
   list when icons are vendored as files.
@@ -106,7 +113,7 @@ command -v node >/dev/null && node --version   # 1. the user's local Node.js
 2. Only if no local runtime exists, the agent's bundled runtime. Say so in the
    report, because the user cannot reproduce it with `node` alone.
 
-Pin the requirement in both places: `"engines": { "node": ">=22" }` in
+Pin the requirement in both places: `"engines": { "node": ">=26" }` in
 `package.json` **and** a runtime check at the top of the entry script that exits
 with code `2` on an older Node. Never let an old runtime produce a subtly
 different result.
@@ -118,13 +125,13 @@ unless required.
 
 Package management is **pnpm**:
 
-| Instead of | Use |
-| --- | --- |
-| `npm install` | `pnpm add` / `pnpm install` |
-| `npm install -D x` | `pnpm add -D x` |
-| `npx tool` | `pnpm dlx tool` |
-| `npm run build` | `pnpm build` / `pnpm run build` |
-| `package-lock.json` | `pnpm-lock.yaml`, committed |
+| Instead of          | Use                             |
+| ------------------- | ------------------------------- |
+| `npm install`       | `pnpm add` / `pnpm install`     |
+| `npm install -D x`  | `pnpm add -D x`                 |
+| `npx tool`          | `pnpm dlx tool`                 |
+| `npm run build`     | `pnpm build` / `pnpm run build` |
+| `package-lock.json` | `pnpm-lock.yaml`, committed     |
 
 Never run `npm install` in a pnpm workspace: it creates a second lockfile and a
 duplicate `node_modules` layout that the next `pnpm install` will not reconcile.
@@ -136,7 +143,7 @@ duplicate `node_modules` layout that the next `pnpm install` will not reconcile.
 - `npx create-…` inside a pnpm repository.
 - Inline `<img src="https://cdn…/icon.svg">` for a UI icon.
 - `fill="#3b82f6"` on an icon that should follow the text colour.
-- A comment that explains *what* the next line does.
+- A comment that explains _what_ the next line does.
 - README with raw URLs instead of a labelled link.
 
 ## References

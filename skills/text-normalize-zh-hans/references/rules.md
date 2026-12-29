@@ -3,14 +3,13 @@
 本文件是 `scripts/normalize.mjs` 的行为规格说明，供排查「某处为什么没转换 / 为什么被转换」时查阅。
 修改脚本行为前请先阅读本文，并同步更新 `scripts/selftest.mjs` 中的用例。
 
-运行环境：**Node.js >= 22**（官网公示的仍受支持的最低 LTS；v20 及以下已 EOL），
+运行环境：**Node.js >= 26**（Node.js 26「Lithium」LTS，2026-10 起为 Active LTS，支持至 2029-04；v22/v24 已进入维护期），
 ESM，零第三方依赖（`opencc-js` 为可选增强）。
 
 版本下限由 `package.json` 的 `engines.node` 与脚本内 `checkRuntime()` 双重声明，
-后者在版本不足时报错退出（码 2）。因此可用到 v22.0.0 就存在的特性：
+后者在版本不足时报错退出（码 2）。因此可用到 Node.js 26 就存在的特性：
 `node:util` `parseArgs`、`import.meta.dirname/filename`、`toSorted`、`replaceAll`、
-`Object.hasOwn`、生成器与迭代器辅助。**不可用** `parseArgs` 的 `allowNegative`
-（v22.4.0 才引入）——`--no-*` 开关一律以显式键名声明。
+`Object.hasOwn`、生成器与迭代器辅助。`--no-*` 开关一律以显式键名声明，保持 CLI 行为一致。
 
 ## 1. 数字
 
