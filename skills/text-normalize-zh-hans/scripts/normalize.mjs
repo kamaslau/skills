@@ -11,14 +11,16 @@
  *   5. 输出恒定 UTF-8 编码的 Markdown 文件：输入可为 UTF-8 / UTF-16 /
  *      GB18030 / Big5 / EUC-KR / Shift_JIS，探测后解码，再以 UTF-8 写出 .md。
  *
- * 运行环境：Node.js >= 22（v22「Jod」是 nodejs.org 公示的**仍受支持的最低 LTS**；
- * v20 及以下已 EOL）。所依赖的语言与标准库特性：
- *   - node:util parseArgs        （v18.3 起，v20 转稳定）
+ * 运行环境：Node.js >= 26（v26「Lithium」是当前 Active LTS，2026-10 起进入 LTS，
+ * 支持至 2029-04；v22/v24 已进入维护期，本技能以 26 为最低要求）。所依赖的语言与
+ * 标准库特性：
+ *   - node:util parseArgs        （v18.3 起，v20 转稳定；allowNegative 自 v22.4 起）
  *   - import.meta.dirname/filename（v20.11 / v21.2 起）
  *   - 迭代器辅助 .map() / 生成器  （V8 12.2 → v22.0 起）
  *   - Array.prototype.toSorted   （v20 起）
  *   - String.prototype.replaceAll（v15 起）
  *   - Object.hasOwn              （v16.9 起）
+ * `--no-*` 开关一律以显式键名声明，保持 CLI 与历史行为完全一致。
  * 自身零第三方依赖；`opencc-js` 为可选增强。
  *
  * 实现说明：全程按 UTF-16 码元（code unit）索引，与 Python 版的码点索引在
@@ -47,8 +49,8 @@ const DATA_DIR = join(SKILL_DIR, 'data');
 
 const VERSION = '2.5.0';
 
-/** 最低 Node 版本：nodejs.org 公示的仍受支持的最低 LTS 主版本号 */
-const MIN_NODE_MAJOR = 22;
+/** 最低 Node 版本：Node.js 26「Lithium」LTS（当前 Active LTS，2026-10 起进入 LTS） */
+const MIN_NODE_MAJOR = 26;
 
 /**
  * 运行时版本校验。主版本低于下限时返回 ok:false。
@@ -62,7 +64,7 @@ export function checkRuntime() {
       ok: false,
       message:
         `需要 Node.js >= ${MIN_NODE_MAJOR}（当前 ${current}）。` +
-        `v${MIN_NODE_MAJOR} 是 Node.js 官网公示的仍受支持的最低 LTS 版本。`,
+        `v${MIN_NODE_MAJOR}「Lithium」是 Node.js 的 Active LTS（2026-10 起，支持至 2029-04）。`,
     };
   }
   return { ok: true, message: '' };
@@ -1455,7 +1457,7 @@ function emitDiff(label, before, after) {
 
 const HELP = `normalize.mjs — 中文文本字形级规范化（Node.js ESM，零依赖）
 
-环境要求: Node.js >= ${MIN_NODE_MAJOR}（官网公示的仍受支持的最低 LTS）
+环境要求: Node.js >= ${MIN_NODE_MAJOR}（当前 Active LTS，2026-10 起进入 LTS）
 
 用法:
   node scripts/normalize.mjs [选项] [文件...]

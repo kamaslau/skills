@@ -147,9 +147,9 @@ function warn(message) {
 
 function checkRuntime() {
   const major = Number(process.versions.node.split('.')[0])
-  if (major < 22) {
+  if (major < 26) {
     process.stderr.write(
-      `[error] Node.js >= 22 is required (found ${process.version}).\n`
+      `[error] Node.js >= 26 is required (found ${process.version}).\n`
     )
     process.exit(2)
   }
