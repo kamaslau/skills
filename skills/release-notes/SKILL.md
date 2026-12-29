@@ -2,6 +2,10 @@
 name: release-notes
 repo: https://github.com/kamaslau/skills
 description: "Generate a release document (release notes / changelog entry) for a version or tag from a local git range, using the section model of vercel/next.js: Core / Documentation / Example / Misc Changes plus deduplicated Credits. Deterministic, offline, zero-dependency Node.js; the only editorial step left to the agent is the Highlights block. Use when the user asks for 发布说明 / 发行说明 / 更新日志 / release notes / changelog for a tag, version, sprint or date range, when preparing a GitHub Release body, or when auditing what actually shipped between two refs."
+metadata:
+  author: "Kamas Lau"
+  version: "1.0.0"
+compatibility: "Requires Node.js >= 26"
 ---
 
 # Release notes (release-notes)

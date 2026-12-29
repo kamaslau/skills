@@ -2,6 +2,9 @@
 name: git-workflow
 repo: https://github.com/kamaslau/skills
 description: "Commit hygiene for this workspace: never push, tag, or open a pull request unless the user explicitly asks; prepare a concise Conventional-Commit message instead of committing by default; keep one logical change per commit and never rewrite shared history. Use when staging or committing changes, when writing a commit message (提交信息 / commit message / 写个 commit), when the user asks 要不要 push / 推送 / 提交, or when preparing a branch for review."
+metadata:
+  author: "Kamas Lau"
+  version: "1.0.0"
 user-invocable: false
 ---
 

@@ -2,6 +2,9 @@
 name: dev-conventions
 repo: https://github.com/kamaslau/skills
 description: "House rules for code comments, developer documentation, UI icons, and helper scripts: en-US prose by default, GitHub Flavored Markdown, Lucide SVG icons inlined with currentColor, and scripts in Node.js or Go only (system Node first, pnpm over npm). Use when writing or reviewing comments (注释 / 代码注释), README or design docs (文档 / 开发文档), Markdown tables and task lists, an icon for a UI affordance (图标 / icon), or any helper script (脚本 / 一次性脚本 / 写个脚本 / automation)."
+metadata:
+  author: "Kamas Lau"
+  version: "1.0.0"
 user-invocable: false
 ---
 

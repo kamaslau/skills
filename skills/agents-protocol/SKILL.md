@@ -2,6 +2,9 @@
 name: agents-protocol
 repo: https://github.com/kamaslau/skills
 description: "Operate any repository on the .agents Protocol: read the workspace contract (AGENTS.md, .agents/agents.md, memories, skills) before touching code; keep project memory in <repo>/.agents/memories as one pruned file per conversation; keep reusable project procedures in <repo>/.agents/skills; scaffold new workspaces under ~/Demos with a lowercase-hyphenated name. Use at the start of a session in an unfamiliar repository, when the user says 遵守 .agents Protocol / 遵循 .agents 规范, when creating or tidying .agents directories, when writing, updating or pruning memories (记忆 / memory / 记住), or when a new project starts without a named local directory (新建仓库 / 新项目)."
+metadata:
+  author: "Kamas Lau"
+  version: "1.0.0"
 user-invocable: false
 ---
 

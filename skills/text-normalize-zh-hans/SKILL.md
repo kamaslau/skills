@@ -2,6 +2,10 @@
 name: text-normalize-zh-hans
 repo: https://github.com/kamaslau/skills
 description: "中文文本字形级规范化：全角阿拉伯数字转半角、半角标点转全角（引号按 GB/T 15834—2011 用“”‘’，破折号、省略号按标准规范化）、数字形式按 GB/T 15835—2011 规范化（纯小数补定位 0、数值范围连接号一字线）、非简体中文字符转简体（日语/韩语/朝鲜语人名例外），严禁润色或改写语法。当用户提到「文字处理」「文本规范化」「排版清理」「繁转简」「全角半角」「标点全角化」「数字半角化」，或粘贴一段中英混排、繁简混排的文本要求处理时，应使用本技能。适用于 .txt/.md 等文件与对话中的文本片段。"
+metadata:
+  author: "Kamas Lau"
+  version: "2.5.0"
+compatibility: "Requires Node.js >= 26"
 ---
 
 # 中文文本规范化（text-normalize-zh-hans）
