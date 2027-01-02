@@ -47,7 +47,7 @@ empty `memories/` directory is noise in every future diff.
 | Artifact             | Location                                | Committed?        |
 | -------------------- | --------------------------------------- | ----------------- |
 | Project instructions | `AGENTS.md` or `.agents/agents.md`      | yes               |
-| Project memory       | `<repo>/.agents/memories/`              | no (gitignore it) |
+| Project memory       | `<repo>/.agents/memories/`              | no (gitignore by default; the repository's own memory rule wins) |
 | Project skill        | `<repo>/.agents/skills/<name>/SKILL.md` | usually yes       |
 | Global skill         | `~/.agents/skills/<name>/SKILL.md`      | n/a               |
 | Session scratch work | the conversation                        | no                |
@@ -109,9 +109,10 @@ We chose PostgreSQL over MongoDB for relational integrity and billing queries.
 Rules for this workspace:
 
 - **One conversation, one file — the repository keeps a single memory
-  surface.** Use `.agents/memories/YYYY-MM-DD.md`. If the dated file already
-  exists, append to it and prune it — do not create `...-2.md`, `...-notes.md`,
-  or one file per step.
+  surface.** Use `.agents/memories/project-memory.md` (this repository pins a
+  single file; the protocol's dated `YYYY-MM-DD.md` variant is an alternative).
+  If the file already exists, append to it and prune it — do not create
+  `...-2.md`, `...-notes.md`, or one file per step.
 - **Memory is current truth, not a log.** Before writing, read the whole file and
   delete entries that are **superseded, wrong, duplicated, or expired** (a
   temporary workaround that has been removed, a TODO that is done, a path that
@@ -138,9 +139,10 @@ Large repositories can partition with `importance` (`high` always loaded) and
 
 Add `<repo>/.agents/skills/<name>/SKILL.md` only when a procedure will be
 repeated in this repository (release flow, migration checklist, local test
-harness). Frontmatter accepts `name`, `description`, and `allowed-tools`; the
-body is the procedure. If the work is one-off, it belongs in the conversation or
-in a memory entry — not in a skill.
+harness). Frontmatter carries `name` (equals the directory name), `repo`,
+`description`, plus `compatibility`, `metadata`, and `user-invocable` where
+applicable; the body is the procedure. If the work is one-off, it belongs in
+the conversation or in a memory entry — not in a skill.
 
 The `.agents` protocol itself names the file `skill.md` (lowercase); hosts such as
 `skills`/Claude Code discover `SKILL.md`. Keep `SKILL.md` when a host tool
@@ -164,10 +166,10 @@ git -C ~/Demos/<name> init
 Scaffold only what the project needs:
 
 - `AGENTS.md` — the pointer note (see Step 2a).
-- `.gitignore` — `node_modules/`, `.DS_Store`, `.agents/memories/`, build output.
+- `.gitignore` — `node_modules/`, `.DS_Store`, `.agents/.backups/`, build output.
 - `README.md` — what the project is, how to run it, one example.
-- `.agents/memories/YYYY-MM-DD.md` — the first decision (why this project exists,
-  what was agreed with the user).
+- `.agents/memories/project-memory.md` — the first decision (why this project
+  exists, what was agreed with the user).
 
 Do not fill the new repository with placeholder source files; an empty `src/`
 with a stub `index.ts` is worse than no file at all.
