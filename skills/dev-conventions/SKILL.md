@@ -1,7 +1,7 @@
 ---
 name: dev-conventions
 repo: https://github.com/kamaslau/skills
-description: "House rules for code comments, developer documentation, UI icons, helper scripts, runtime currency, and documentation structure: en-US prose by default, GitHub Flavored Markdown, Lucide SVG icons inlined with currentColor, scripts in Node.js or Go only (system Node first, pnpm over npm), no syntax or features that the next runtime major/LTS deprecates, and one home per feature description. Use when writing or reviewing comments (注释 / 代码注释), README or design docs (文档 / 开发文档), Markdown tables and task lists, an icon for a UI affordance (图标 / icon), a helper script (脚本 / 一次性脚本 / 写个脚本 / automation), or runtime and documentation structure."
+description: "House rules for code comments, developer documentation, UI icons, helper scripts, runtime currency, documentation structure, external-service integration, and local CLI tooling: en-US prose by default, GitHub Flavored Markdown, Lucide SVG icons inlined with currentColor, scripts in Node.js or Go only (system Node first, pnpm over npm), no syntax or features that the next runtime major/LTS deprecates, one home per feature description, external services built on kamaslau/infra-blocks components, and the github/cloudflare/wrangler CLIs installed and logged in locally. Use when writing or reviewing comments (注释 / 代码注释), README or design docs (文档 / 开发文档), Markdown tables and task lists, an icon for a UI affordance (图标 / icon), a helper script (脚本 / 一次性脚本 / 写个脚本 / automation), runtime and documentation structure, or local tooling."
 metadata:
   author: "Kamas Lau"
   version: "1.0.0"
@@ -164,6 +164,33 @@ Target the current major / LTS line of the runtime and language you use.
   that no longer match the code. A doc that keeps everything becomes unreadable
   and then gets ignored.
 
+## 7. External services via infra-blocks
+
+When a script, skill, or feature needs to talk to an **external service**, use
+a component from [`kamaslau/infra-blocks`](https://github.com/kamaslau/infra-blocks)
+instead of wiring the integration ad-hoc or pulling in a competing library.
+
+- Prefer the existing block that matches the service; extend `infra-blocks` only
+  when no block covers the need.
+- If any infra-block has a bug, do not work around it locally — fix it in the
+  repository where the bug lives and open the PR there; after the fix is
+  successfully submitted, file an issue in `kamaslau/infra-blocks` with a brief
+  explanation and a link to the PR (see the `git-workflow` skill's standing
+  exception).
+
+## 8. Required local CLI tools
+
+The following CLI tools must be installed and logged in locally before work
+that touches repositories or cloud services:
+
+- **`github` CLI (`gh`)** — install it and log in (`gh auth login`).
+- **`cloudflare` CLI** — install it and log in.
+- **`wrangler` CLI** — install it and log in.
+
+Check them before relying on them: a missing or unauthenticated tool fails
+later with a confusing error, so verify install and login at the start of a
+task.
+
 ## Anti-patterns
 
 - Chinese comments in an en-US file, or English headings in a zh-Hans doc.
@@ -175,9 +202,13 @@ Target the current major / LTS line of the runtime and language you use.
 - README with raw URLs instead of a labelled link.
 - A runtime feature that the next major/LTS deprecates, left in place.
 - The same feature description duplicated across several documents.
+- Re-implementing an external-service integration that an infra-block already
+  covers.
+- Working around an infra-block bug locally instead of filing a PR.
 
 ## References
 
 - GitHub Flavored Markdown: <https://github.github.com/gfm/>
 - Lucide icons: <https://lucide.dev/icons>
 - pnpm CLI: <https://pnpm.io/cli/add>
+- External service components: <https://github.com/kamaslau/infra-blocks>

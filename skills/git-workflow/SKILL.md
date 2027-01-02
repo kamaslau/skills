@@ -1,7 +1,7 @@
 ---
 name: git-workflow
 repo: https://github.com/kamaslau/skills
-description: "Commit hygiene for this workspace: never push, tag, or open a pull request unless the user explicitly asks; prepare a concise Conventional-Commit message instead of committing by default; keep one logical change per commit and never rewrite shared history. Use when staging or committing changes, when writing a commit message (提交信息 / commit message / 写个 commit), when the user asks 要不要 push / 推送 / 提交, or when preparing a branch for review."
+description: "Commit hygiene for this workspace: never push, tag, or open a pull request unless the user explicitly asks (one standing exception: for an infra-block bug, fix and open the PR in the repository where the bug lives, then file an issue in kamaslau/infra-blocks with a brief note and a link to the PR); prepare a concise Conventional-Commit message instead of committing by default; keep one logical change per commit and never rewrite shared history. Use when staging or committing changes, when writing a commit message (提交信息 / commit message / 写个 commit), when the user asks 要不要 push / 推送 / 提交, or when preparing a branch for review."
 metadata:
   author: "Kamas Lau"
   version: "1.0.0"
@@ -20,7 +20,7 @@ and the user decides when it becomes history.
 | `git add`                    | only the files the task touched    | never `git add -A` on a dirty tree        |
 | `git commit`                 | not run; message drafted and shown | user says 提交 / commit it                |
 | `git push`                   | **never**                          | user says 推送 / push / upload explicitly |
-| tag, release, PR             | never                              | explicit request names the tag or target  |
+| tag, release, PR             | never                              | explicit request, or the standing infra-block bug fix rule (below) |
 | `--force`, `--amend`, rebase | never on shared history            | explicit request, plus a reason           |
 
 "Commit it and push" is one authorization for both, in that order. "Commit it" is
@@ -90,6 +90,25 @@ Then check, in this order:
 Force-push, history rewrites, and tag deletion are destructive: they need an
 explicit statement of the target branch and the reason, and are never done
 "because the push was rejected".
+
+## Standing exception: infra-block bug fixes and PRs
+
+The default posture never opens a pull request unless asked. One standing
+project instruction overrides that default with a two-step flow when a
+component from [`kamaslau/infra-blocks`](https://github.com/kamaslau/infra-blocks)
+has a bug:
+
+1. **Fix the bug in the repository where it lives** and open the pull request
+   there — the PR targets the repository with the bug, not `kamaslau/infra-blocks`.
+   Follow the same Conventional-Commit message rules.
+2. **After the fix is successfully submitted** (the PR is opened), open an issue
+   in `kamaslau/infra-blocks` with a brief explanation of the bug and the fix,
+   and add a link to the corresponding PR.
+
+Do not work around the bug locally, and do not wait for a per-turn explicit
+request. Use the installed and logged-in `github` CLI (`gh`) for both the PR
+and the issue — it must be installed and authenticated locally (see
+`dev-conventions` §8).
 
 ## Anti-patterns
 
