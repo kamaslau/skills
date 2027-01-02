@@ -70,4 +70,4 @@ skills/<skill-name>/
 
 This layout matches the repository scanning rules of [`npx skills`](https://github.com/vercel-labs/skills): the installer scans the repository root (when the root itself contains a `SKILL.md`), `skills/`, and about 50 host directories (`.claude/skills/`, `.agents/skills/`, and so on). Do not place skills in directories that are not scanned (for example a nested `docs/skills/`), or discovery will fall back to unreliable recursive search.
 
-Local agent state lives under `.agents/`: `memories/` holds the session notes and is gitignored, `skills/` holds project-scoped procedures. The repository contract for agents is [`AGENTS.md`](AGENTS.md).
+Local agent state lives under `.agents/`: `agents.md` holds the workspace contract, `memories/project-memory.md` is the single pruned memory file, `skills/` holds project-scoped procedures, and `.backups/` is machine-local and gitignored. The workspace contract for agents is [AGENTS.md](AGENTS.md).

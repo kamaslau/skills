@@ -33,8 +33,10 @@ Install a skill with `pnx skills add kamaslau/skills --skill <name>`.
   No syntax or features that the next major/LTS deprecates.
 - **Packages.** pnpm: `pnpm add`, `pnx`, `pnpm test`. Never run
   `npm install` or `npx` for repository work.
-- **Git.** Do not push, tag, or open a pull request unless asked. Draft a
-  Conventional-Commit message instead of committing by default.
+- **Git.** Do not push, tag, or open a pull request unless asked — the
+  standing infra-block bug fix rule in the `git-workflow` skill is the one
+  exception. Draft a Conventional-Commit message instead of committing by
+  default.
 - **Memory.** Session notes live in `.agents/memories/project-memory.md`, a
   single pruned file per repository: summaries (decisions, learnings,
   pitfalls), not logs. Superseded, wrong, duplicated, and expired entries are

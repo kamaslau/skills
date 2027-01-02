@@ -25,6 +25,14 @@ tags: repository, decisions, conventions
 - **Skill frontmatter is minimal:** `name`, `repo`, `description`, plus
   `compatibility` / `metadata` / `user-invocable`. The older
   `allowed-tools` / `version` / `agent_created` fields were dropped.
+- **External services use `kamaslau/infra-blocks` components:** wiring an
+  external service goes through an infra-block, never ad-hoc; if an
+  infra-block has a bug, fix and open the PR in the repository where the bug
+  lives, then file an issue in `kamaslau/infra-blocks` with a brief note and a
+  link to the PR (dev-conventions §7, git-workflow standing exception) instead
+  of working around it locally.
+- **Required local CLI tools:** the `github` (`gh`), `cloudflare`, and
+  `wrangler` CLIs must be installed and logged in locally (dev-conventions §8).
 - **Compliance rules merged into `text-normalize-zh-hans`:** GB/T 15834—2011
   (punctuation forms), GB/T 15835—2011 (numeral forms), and the proofreading
   requirements of the National Language Law and the Book Quality Management
@@ -41,3 +49,8 @@ tags: repository, decisions, conventions
 - **GitHub push is environment-dependent here:** `github.com:443` was
   unreachable for extended periods during 2026-12 sessions. Commits are kept
   locally and the push is retried; never assume a push succeeded.
+- **pnpm resolves the bundled Node 24.19.0 after environment drift:** the
+  script skills reject Node < 26 (exit code 2), so `pnpm test` can fail even
+  though the code is fine. Run the handover checks with nvm's Node 26
+  (`C:\Users\kamas\AppData\Local\Author Software\nvm\.nodejs\node.exe`) or
+  re-link pnpm to Node 26.
